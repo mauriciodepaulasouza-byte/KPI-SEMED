@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "export": "node export_data.js"
+    "export": "node export_data.js",
+    "build": "node build_static.js"
   },
   "private": true,
   "engines": {

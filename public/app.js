@@ -754,12 +754,17 @@ function render() {
 async function loadData() {
   $("connectionStatus").textContent = "Lendo planilhas...";
   try {
-    let response = await fetch("/api/kpis", { cache: "no-store" }).catch(() => null);
-    if (!response || !response.ok) {
-      response = await fetch("data.json");
+    let data;
+    if (window.STATIC_KPI_DATA) {
+      data = window.STATIC_KPI_DATA;
+    } else {
+      let response = await fetch("/api/kpis", { cache: "no-store" }).catch(() => null);
+      if (!response || !response.ok) {
+        response = await fetch("data.json");
+      }
+      if (!response.ok) throw new Error("Falha ao carregar os dados.");
+      data = await response.json();
     }
-    if (!response.ok) throw new Error("Falha ao carregar os dados.");
-    const data = await response.json();
     state.records = Array.isArray(data.records) && data.records.length ? data.records : mockFallback;
     state.meta = { ...data, connectionStatus: data.connectionStatus || "connected" };
   } catch (error) {
