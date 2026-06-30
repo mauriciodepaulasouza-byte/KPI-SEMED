@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KPI - Indicador Chave de Desempenho</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <nav class="left-rail" aria-label="Navegação principal">
+        <button class="rail-item active" title="Visão Geral" aria-label="Visão Geral" data-section="overview"><i data-lucide="layout-dashboard"></i></button>
+        <button class="rail-item" title="Por Setor" aria-label="Por Setor" data-section="sectors"><i data-lucide="building-2"></i></button>
+        <button class="rail-item" title="Desempenho por Divisão" aria-label="Desempenho por Divisão" data-section="compare"><i data-lucide="chart-no-axes-combined"></i></button>
+        <button class="rail-item" title="Indicadores Críticos" aria-label="Indicadores Críticos" data-section="critical"><i data-lucide="triangle-alert"></i></button>
+        <button class="rail-item" title="Documentação / Ajuda" aria-label="Documentação" data-section="docs"><i data-lucide="book-open"></i></button>
+      </nav>
+
+      <main class="main-panel">
+        <header class="page-header">
+          <div class="brand-line">
+            <div class="brand-logo"><img src="https://www.manaus.am.gov.br/wp-content/uploads/2026/04/LogoRetBraTransp.png" alt="Logo SEMED Manaus" /></div>
+            <div>
+              <p class="eyebrow">Secretaria Municipal de Educação</p>
+              <h1 style="display: flex; align-items: center; gap: 8px;">
+                KPI - Indicador Chave de Desempenho
+                <button id="headerHelpBtn" class="header-help-btn" title="Explicativo de métricas e cálculos" aria-label="Explicativo de métricas e cálculos">
+                  <i data-lucide="help-circle"></i>
+                </button>
+              </h1>
+            </div>
+          </div>
+          <div class="header-controls">
+            <label class="search-box">
+              <span>Buscar</span>
+              <input id="searchInput" type="search" placeholder="Indicador, setor, departamento ou fórmula" />
+            </label>
+            <button id="refreshButton" class="icon-button" title="Atualizar dados" aria-label="Atualizar dados"><i data-lucide="refresh-cw"></i></button>
+            <button id="sidebarToggle" class="icon-button sidebar-toggle" title="Recolher painel lateral" aria-label="Recolher painel lateral" aria-expanded="true"><i data-lucide="panel-right-close"></i></button>
+          </div>
+        </header>
+
+        <section class="filter-bar" aria-label="Filtros do painél">
+          <label class="filter-item">
+            <span>Ano</span>
+            <select id="yearFilter">
+              <option value="all">Ambos</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+            </select>
+          </label>
+          <label class="filter-item">
+            <span>Subsecretaria</span>
+            <select id="subsecretariaFilter"><option value="all">Todas</option></select>
+          </label>
+          <label class="filter-item">
+            <span>Departamento</span>
+            <select id="departamentoFilter"><option value="all">Todos</option></select>
+          </label>
+          <label class="filter-item">
+            <span>Divisão</span>
+            <select id="divisaoFilter"><option value="all">Todas</option></select>
+          </label>
+          <label class="filter-item">
+            <span>Setor</span>
+            <select id="sectorFilter"><option value="all">Todos os setores</option></select>
+          </label>
+          <label class="filter-item filter-item-grow">
+            <span>Indicador</span>
+            <select id="indicadorFilter"><option value="all">Todos</option></select>
+          </label>
+          <label class="filter-item">
+            <span>Mês</span>
+            <select id="mesFilter"><option value="all">Todos</option></select>
+          </label>
+          <label class="filter-item">
+            <span>Status</span>
+            <select id="statusFilter"><option value="all">Todos os status</option></select>
+          </label>
+          <button id="clearFilters" class="text-button filter-clear">Limpar filtros</button>
+        </section>
+
+        <section class="smart-card" id="overview">
+          <div>
+            <p class="section-kicker">Smart Insights</p>
+            <h2 id="insightTitle">Carregando análise crítica...</h2>
+            <p id="insightText">A leitura das planilhas será feita sob demanda pelo servidor local.</p>
+          </div>
+        </section>
+
+        <section class="kpi-grid" aria-label="Métricas principais">
+          <article class="kpi-card">
+            <span>Indicadores monitorados</span>
+            <strong id="kpiIndicators">0</strong>
+            <small>KPIs únicos filtrados</small>
+          </article>
+          <article class="kpi-card success">
+            <span>Meta atingida</span>
+            <strong id="kpiAchieved">0</strong>
+            <small>Registros com Desempenho igual a 100%</small>
+          </article>
+          <article class="kpi-card warning">
+            <span>Atenção / crítico</span>
+            <strong id="kpiCritical">0</strong>
+            <small>Registros abaixo de 80%</small>
+          </article>
+          <article class="kpi-card accent">
+            <span>Setores Destaques</span>
+            <strong id="kpiBestSector">--</strong>
+            <small id="kpiBestSectorSub">Sem dados</small>
+          </article>
+        </section>
+
+        <section class="focus-grid" id="compare">
+          <article class="panel area-panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-kicker">Desempenho por Divisão</p>
+                <h2>Percentual de alcance das metas por divisão</h2>
+              </div>
+              <span class="chip">Média percentual</span>
+            </div>
+            <div id="areaChart" class="chart tall"></div>
+          </article>
+          <aside class="panel variation-panel">
+            <div class="panel-header compact">
+              <div>
+                <p class="section-kicker">Variação</p>
+                <h2>Maiores mudanças</h2>
+              </div>
+            </div>
+            <div id="variationList" class="variation-list"></div>
+          </aside>
+          <article class="panel full-span">
+            <div class="panel-header">
+              <div>
+                <p class="section-kicker">Indicadores por Setor</p>
+                <h2>Média de percentual alcançado por setor</h2>
+              </div>
+              <span class="chip">Média percentual</span>
+            </div>
+            <div id="stackedBarChart" class="chart"></div>
+          </article>
+        </section>
+
+        <section class="analysis-grid" id="sectors">
+          <article class="panel" style="position: relative;">
+            <div class="panel-header compact">
+              <div>
+                <p class="section-kicker">Status de Preenchimento dos Registros - Setor/Gerência</p>
+                <h2>Distribuição dos indicadores</h2>
+              </div>
+            </div>
+            <div id="statusPieChart" class="chart"></div>
+            
+            <div id="missingRecordsDropdown" class="missing-dropdown" style="display: none;">
+              <div class="missing-dropdown-header">
+                <strong>Registros Não Preenchidos</strong>
+                <button id="closeMissingDropdown" class="missing-dropdown-close" title="Fechar">&times;</button>
+              </div>
+              <div class="missing-dropdown-content" id="missingRecordsList"></div>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-header compact">
+              <div>
+                <p class="section-kicker">Tendência</p>
+                <h2>Evolução por setor</h2>
+              </div>
+            </div>
+            <div id="sectorLineChart" class="chart"></div>
+          </article>
+          <article class="panel highlight-panel">
+            <p class="section-kicker">Destaque</p>
+            <h2 id="highlightSector">--</h2>
+            <p id="highlightText">O melhor desempenho será calculado após o carregamento dos dados.</p>
+            <div class="highlight-meter"><span id="highlightMeter"></span></div>
+          </article>
+        </section>
+
+        <section class="panel data-section" id="critical">
+          <div class="panel-header table-toolbar">
+            <div>
+              <p class="section-kicker">Dados consolidados</p>
+              <h2>Tabela de indicadores</h2>
+            </div>
+            <span id="tableCount" class="chip">0 de 0 registros</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Setor</th>
+                  <th>Indicador</th>
+                  <th>Ano</th>
+                  <th>Período</th>
+                  <th>Mês exibido</th>
+                  <th class="num">Valor Alcançado</th>
+                  <th class="num">Meta</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Seção de Documentação e Ajuda Didática -->
+        <section class="panel docs-section" id="docs">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">Guia &amp; Suporte</p>
+              <h2>Documentação de Métricas, Cálculos e Filtros</h2>
+            </div>
+            <span class="chip">Didático / Ajuda</span>
+          </div>
+          
+          <div class="docs-grid">
+            <div class="docs-card">
+              <div class="docs-card-header">
+                <i data-lucide="table-properties"></i>
+                <h3>1. Estrutura de Colunas</h3>
+              </div>
+              <p>O painel lê arquivos <code>.xlsx</code> sincronizados no Google Drive. Cada linha representa um lançamento e possui as seguintes colunas:</p>
+              <ul class="docs-list">
+                <li><strong>VALOR META:</strong> O valor planejado para o indicador naquele mês/período.</li>
+                <li><strong>VALOR ALCANÇADO:</strong> O valor real executado pelo setor no período.</li>
+                <li><strong>PERCENTUAL ALCANÇADO:</strong> Preenchido opcionalmente na planilha para sobrepor o cálculo automático.</li>
+                <li><strong>PERÍODO (Periodicidade):</strong> Define se o indicador é <em>Mensal, Bimestral, Trimestral, Semestral</em> ou <em>Anual</em>.</li>
+                <li><strong>FÓRMULA DE CÁLCULO:</strong> Descrição da equação lógica (ex: <code>Alcancado / Meta</code>).</li>
+                <li><strong>SETOR GERÊNCIA:</strong> O setor responsável pelo indicador na SEMED.</li>
+              </ul>
+            </div>
+
+            <div class="docs-card">
+              <div class="docs-card-header">
+                <i data-lucide="calculator"></i>
+                <h3>2. Fórmulas de Cálculo</h3>
+              </div>
+              <p>O percentual de desempenho é calculado de forma inteligente com base na polaridade do indicador:</p>
+              <ul class="docs-list">
+                <li><strong>Indicador Padrão (Maior é melhor):</strong> 
+                  <div class="docs-formula">Desempenho = (Alcançado / Meta) &times; 100</div>
+                </li>
+                <li><strong>Indicador Reverso (Custo/Despesa - Menor é melhor):</strong> Gastar menos ou igual ao orçamento é considerado sucesso (100%). Se houver estouro de gastos, calcula-se o desempenho proporcional invertido:
+                  <div class="docs-formula">Se Alcançado &le; Meta: Desempenho = 100%<br/>Se Alcançado &gt; Meta: Desempenho = (Meta / Alcançado) &times; 100</div>
+                </li>
+                <li><strong>Meta Zero:</strong> Se a meta for <code>0</code>, atingir <code>0</code> gera <code>100%</code>. Qualquer valor acima gera <code>0%</code>.</li>
+              </ul>
+            </div>
+
+            <div class="docs-card">
+              <div class="docs-card-header">
+                <i data-lucide="calendar"></i>
+                <h3>3. Lógica de Tempo e Periodicidade</h3>
+              </div>
+              <p>Para evitar alertas falsos de registros sem preenchimento, o sistema aplica uma grade de periodicidade temporal baseada no mês atual (<strong>Junho de 2026</strong>):</p>
+              <ul class="docs-list">
+                <li><strong>Meses Devidos (Passados/Correntes):</strong> Só são exigidos lançamentos de meses iguais ou anteriores a Junho de 2026. Meses futuros (Julho a Dezembro de 2026) são ignorados, exceto se o setor já tiver preenchido os valores de forma antecipada.</li>
+                <li><strong>Meses por Periodicidade:</strong>
+                  <ul>
+                    <li><em>Mensal:</em> Todos os meses passados são exigidos.</li>
+                    <li><em>Bimestral:</em> Exigido nos meses 2, 4, 6, 8, 10 e 12.</li>
+                    <li><em>Trimestral:</em> Exigido nos meses 3, 6, 9 e 12.</li>
+                    <li><em>Semestral:</em> Exigido nos meses 6 e 12.</li>
+                    <li><em>Anual:</em> Exigido apenas em Dezembro (mês 12).</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+
+            <div class="docs-card">
+              <div class="docs-card-header">
+                <i data-lucide="sliders-horizontal"></i>
+                <h3>4. Status e Filtros em Cascata</h3>
+              </div>
+              <p>Os status de desempenho são agrupados de acordo com os seguintes limites percentuais:</p>
+              <ul class="docs-list">
+                <li><span class="status-pill status-concluido">Concluído</span> Desempenho &ge; 100%</li>
+                <li><span class="status-pill status-andamento">Em andamento</span> Desempenho entre 80% e 99.9%</li>
+                <li><span class="status-pill status-atencao">Atenção</span> Desempenho entre 50% e 79.9%</li>
+                <li><span class="status-pill status-critico">Crítico</span> Desempenho abaixo de 50%</li>
+                <li><span class="status-pill status-sem-dados">Sem dados</span> Sem valor alcançado em períodos devidos.</li>
+              </ul>
+              <p class="docs-note"><strong>Filtros em Cascata:</strong> Ao filtrar uma Subsecretaria, o sistema recalcula e exibe apenas os Departamentos, Divisões, Setores e Indicadores pertencentes àquela subsecretaria, evitando consultas vazias e facilitando a navegação.</p>
+            </div>
+
+            <div class="docs-card docs-card-full">
+              <div class="docs-card-header">
+                <i data-lucide="bar-chart-3"></i>
+                <h3>5. Guia de Visuais e Gráficos</h3>
+              </div>
+              <p>O painel é composto pelos seguintes elementos visuais e lógicas de cálculo associadas:</p>
+              <ul class="docs-list">
+                <li><strong>Smart Insights (Resumo Analítico):</strong> Mostra a média de desempenho geral de todos os indicadores no recorte selecionado, explicando de forma textual o desvio (gap) médio em relação às metas planejadas para toda a secretaria:
+                  <div class="docs-formula">Desempenho Geral = Somatório(Desempenho de cada Registro) / Total de Registros<br/>Desvio Médio = Max(0, 100 - Desempenho Geral)</div>
+                </li>
+                <li><strong>Cards de KPIs Principais:</strong>
+                  <ul>
+                    <li><em>Indicadores monitorados:</em> Total de indicadores únicos filtrados.</li>
+                    <li><em>Meta atingida:</em> Total de indicadores únicos com média de desempenho &ge; 100%.</li>
+                    <li><em>Atenção / Crítico:</em> Total de indicadores únicos com média de desempenho &lt; 80%.</li>
+                    <li><em>Setores Destaques:</em> Exibe rotativamente os setores que alcançaram média de 100% de desempenho.</li>
+                  </ul>
+                </li>
+                <li><strong>Desempenho por Divisão (Gráfico de Área/Barra Horizontal):</strong> Mostra a média simples de desempenho consolidada de todas as linhas de cada divisão. A fórmula utilizada é:
+                  <div class="docs-formula">Média Divisão = Somatório(Percentual de Desempenho de cada Registro) / Total de Registros da Divisão</div>
+                </li>
+                <li><strong>Média por Setor (Gráfico de Barras Inferior):</strong> Classifica as gerências pelo desempenho médio geral de seus indicadores:
+                  <div class="docs-formula">Média Setor = Somatório(Percentual de Desempenho de cada Registro) / Total de Registros do Setor</div>
+                </li>
+                <li><strong>Variação (Tabela Lateral):</strong> Compara o desempenho médio dos setores e seus indicadores entre os anos de 2025 e 2026, isolando as gerências com maior variação absoluta para análise de desvios:
+                  <div class="docs-formula">Variação = Média Desempenho 2026 - Média Desempenho 2025</div>
+                </li>
+                <li><strong>Distribuição dos Indicadores (Gráfico de Pizza):</strong> Exibe a proporção total de lançamentos periódicos enquadrados em cada status de preenchimento (Concluído, Em Andamento, Atenção, Crítico, Sem dados ou Sem Meta).</li>
+                <li><strong>Evolução por Setor (Gráfico de Linhas):</strong> Plota a linha de tendência mês a mês (Janeiro a Dezembro) da média de alcance de metas dos setores, permitindo identificar picos ou quedas sazonais de entrega.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="right-sidebar" id="rightSidebar">
+        <section class="profile-card">
+          <span class="avatar logo-avatar"><img src="https://www.manaus.am.gov.br/wp-content/uploads/2026/04/LogoRetBraTransp.png" alt="Logo SEMED Manaus" /></span>
+          <div>
+            <strong>Setor de Planejamento</strong>
+            <p>SEMED</p>
+          </div>
+        </section>
+        <section class="side-card">
+          <p class="section-kicker">Conexão</p>
+          <div id="connectionStatus" class="connection connected">Verificando...</div>
+          <p id="connectionDetail">Aguardando leitura das planilhas.</p>
+        </section>
+        <section class="side-card">
+          <p class="section-kicker">Última atualização</p>
+          <strong id="lastUpdate">--</strong>
+          <p id="sourceFiles">Nenhum arquivo listado.</p>
+        </section>
+        <section class="side-card">
+          <p class="section-kicker">Filtros ativos</p>
+          <div id="activeFilters" class="active-filters">Todos os dados</div>
+        </section>
+      </aside>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+
+
+
+
+
+
+
+
+
+

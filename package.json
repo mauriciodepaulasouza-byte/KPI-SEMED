@@ -1,0 +1,14 @@
+{
+  "name": "dashboard-kpi-semed",
+  "version": "1.0.0",
+  "description": "Dashboard local para consolidação dos KPIs da SEMED a partir de planilhas XLSX no drive.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "export": "node export_data.js"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}
