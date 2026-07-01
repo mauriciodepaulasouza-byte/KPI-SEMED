@@ -5,9 +5,9 @@ const { loadKpis } = require("./server.js");
 try {
   console.log("Lendo planilhas XLSX e gerando arquivo de dados estático...");
   const data = loadKpis();
-  const outputPath = path.join(__dirname, "public", "data.json");
+  const outputPath = path.join(__dirname, "data.json");
   
-  // Salva o JSON formatado na pasta public
+  // Salva o JSON formatado
   fs.writeFileSync(outputPath, JSON.stringify(data, null, 2), "utf8");
   
   console.log(`Sucesso! Arquivo estático gerado em: ${outputPath}`);

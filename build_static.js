@@ -7,9 +7,9 @@ try {
   const data = loadKpis();
 
   // Ler arquivos fonte
-  let html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
-  const css = fs.readFileSync(path.join(__dirname, "public", "styles.css"), "utf8");
-  let js = fs.readFileSync(path.join(__dirname, "public", "app.js"), "utf8");
+  let html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  let js = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
 
   // Injetar dados estáticos no JavaScript
   const staticDataJs = `window.STATIC_KPI_DATA = ${JSON.stringify(data)};\n`;
@@ -17,13 +17,13 @@ try {
 
   // Substituir o link do stylesheet por tag style interna
   html = html.replace(
-    '<link rel="stylesheet" href="/styles.css" />',
+    '<link rel="stylesheet" href="styles.css" />',
     `<style>\n${css}\n</style>`
   );
 
   // Substituir o script externo por tag script interna
   html = html.replace(
-    '<script src="/app.js"></script>',
+    '<script src="app.js"></script>',
     `<script>\n${js}\n</script>`
   );
 

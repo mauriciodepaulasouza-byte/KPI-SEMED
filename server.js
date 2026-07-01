@@ -5,7 +5,7 @@ const zlib = require("zlib");
 
 const PORT = process.env.PORT || 5173;
 const ROOT = __dirname;
-const PUBLIC_DIR = path.join(ROOT, "public");
+const PUBLIC_DIR = ROOT;
 const mockIndicadores = [
   {
     ano: "2025",
