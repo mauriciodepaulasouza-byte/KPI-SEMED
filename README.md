@@ -1,4 +1,8 @@
-# Dashboard KPI SEMED
+# 📊 Dashboard KPI SEMED
+
+👉 **[CLIQUE AQUI PARA ACESSAR O DASHBOARD ONLINE](https://mauriciodepaulasouza-byte.github.io/KPI-SEMED/)**
+
+---
 
 Aplicação local para consolidar os arquivos XLSX de KPI das pastas `ANO 2025`, `ANO 2026` e próximos anos que seguirem o mesmo padrão.
 
